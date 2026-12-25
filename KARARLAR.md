@@ -22,6 +22,26 @@
 
 **Bedeli:** SQLite aynı anda tek bir yazma işlemine izin veriyor. Uygulama birden fazla sunucuda çalışacak olsaydı PostgreSQL'e geçmek gerekirdi.
 
+### 3. İş kurallarını tek bir sınıfta topladım
+
+**Karar:** Durum sırası, yetki, alt görev ve 3 aktif görev kuralları `TaskRules` sınıfında (`src/TeamTasks.Api/Services/TaskRules.cs`). Controller'larda kural yok; `TaskStatusService` ve `TaskService` işlemi yapmadan önce ilgili kuralı çağırıyor.
+
+**Neden:** 3 görev sınırı iki yerde gerekiyor: görev başlatılırken ve başlamış bir görev başka birine atanırken. Kural tek yerde durduğu için iki yol aynı kontrolden geçiyor. Kuralları okumak isteyen de tek bir dosyaya bakıyor.
+
+**Alternatif:** Kuralları `TaskItem` sınıfının içine koymak. Aktif görev sayısı diğer görevlere bağlı olduğu için bu kuralın veritabanına bakması gerekiyor; kurallar ikiye bölünecekti.
+
+**Bedeli:** `TaskItem.Status` koddan doğrudan değiştirilebiliyor. Yeni bir servis yazan kişi `TaskRules`'u çağırmayı unutursa kural atlanır.
+
+### 4. Durum geçmişini ayrı tabloda, başlama ve bitiş zamanını görevde tutuyorum
+
+**Karar:** Her durum değişikliği `StatusChanges` tablosuna kim, ne zaman, hangi durumdan hangi duruma bilgisiyle yazılıyor. Görevin kendisinde de `StartedAt` ve `CompletedAt` var. Hepsi tek kayıt işleminde yazılıyor (`src/TeamTasks.Api/Services/TaskStatusService.cs`).
+
+**Neden:** Geçmiş "kim yaptı" sorusunu cevaplıyor. Ortalama tamamlama süresi ise yalnızca iki zamanı istiyor; görevler geri taşınamadığı için her biri en fazla bir kez yazılıyor ve sonradan değişmiyor.
+
+**Alternatif:** Zamanları yalnızca geçmişte tutup süreyi oradan hesaplamak. Her görev için geçmişten iki satır bulup eşleştirmek gerekirdi.
+
+**Bedeli:** Aynı zaman iki yerde duruyor. Görev silinince geçmişi de siliniyor.
+
 ## Belgede belirtilmeyen durumlar
 
 ### Görev güncelleme isteği durumu değiştirmiyor
