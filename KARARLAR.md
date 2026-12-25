@@ -91,11 +91,11 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 
 **Karar:** Reddedilen her istek `title`, `status` ve nedeni anlatan `detail` alanlarını taşıyan ProblemDetails biçiminde dönüyor. Alan hatalarında hangi alanın neden geçersiz olduğu `errors` içinde (`src/TeamTasks.Api/Errors`).
 
-**Neden:** API'yi kullanan taraf tek bir hata biçimini okuyor. ASP.NET Core'un hazır doğrulama cevabını olduğu gibi bırakmadım: İngilizceydi ve `TaskPriority` gibi kodun içindeki tür adlarını dışarı veriyordu.
+**Neden:** API'yi kullanan taraf tek bir hata biçimini okuyor. ASP.NET Core'un hazır cevaplarını olduğu gibi bırakmadım: İngilizceydiler, doğrulama cevabı `TaskPriority` gibi kodun içindeki tür adlarını dışarı veriyordu, olmayan adres cevabında ise `detail` yoktu.
 
 **Alternatif:** Kendi hata biçimimi tasarlamak veya hazır cevapları bırakmak.
 
-**Bedeli:** Hazır doğrulama mesajlarını Türkçeleştiren kodun bakımı bana ait. Bozuk bir JSON'da tam olarak neyin yanlış olduğu değil, yalnızca hangi alanda olduğu görünüyor.
+**Bedeli:** Hazır hata mesajlarını Türkçeleştiren kodun bakımı bana ait. Bozuk bir JSON'da tam olarak neyin yanlış olduğu değil, yalnızca hangi alanda olduğu görünüyor.
 
 ### Görev listesi son tarihe göre sıralanıyor
 

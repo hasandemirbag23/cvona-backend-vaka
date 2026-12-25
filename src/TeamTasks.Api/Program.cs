@@ -31,7 +31,8 @@ builder.Services.AddControllers(options =>
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ValidationProblem.Create)
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
         new JsonStringEnumConverter(allowIntegerValues: false)));
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+    options.CustomizeProblemDetails = context => DefaultProblem.Describe(context.ProblemDetails));
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddSwaggerGen(options =>
