@@ -152,3 +152,15 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 **Alternatif:** Raporun içinde geciken görevleri de listelemek. 10.000 görevde rapor cevabı gereksiz büyürdü.
 
 **Bedeli:** Gecikme koşulu hem rapordaki SQL'de hem listede yazılı; tanım değişirse ikisi de değişmeli.
+
+### GitHub Actions ile otomatik test
+
+**Karar:** `main` dalına her gönderimde testler GitHub'da temiz bir Linux makinede çalışıyor (`.github/workflows/testler.yml`).
+
+**Neden ekledim:** Projeyi yalnızca kendi Mac'imde deniyorum. Değerlendirecek kişinin bilgisayarında da derlendiğini görmek istedim.
+
+**Kazandırdığı:** Bir iş kuralı bozulursa bunu gönderimden hemen sonra görüyorum. Projenin benim bilgisayarımdaki bir ayara bağlı olmadığı da her seferinde sınanıyor.
+
+**Alternatif:** Testleri her commit'ten önce elle çalıştırmak.
+
+**Bedeli:** Hata gönderimden sonra ortaya çıkıyor, gönderimi engellemiyor. Windows'ta otomatik denenmiyor.
