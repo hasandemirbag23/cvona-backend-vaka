@@ -15,6 +15,7 @@ builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<SubtaskService>();
 builder.Services.AddScoped<TaskStatusService>();
 builder.Services.AddScoped<TaskRules>();
+builder.Services.AddScoped<WorkloadReportService>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers(options =>
@@ -53,7 +54,15 @@ var app = builder.Build();
 // Projeyi ilk kez çalıştıran kişi ayrıca bir veritabanı komutu çalıştırmasın.
 using (var scope = app.Services.CreateScope())
 {
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+
+    if (args.Contains("ornek-veri"))
+    {
+        await SampleData.AddAsync(db);
+        Console.WriteLine($"{SampleData.TaskCount} örnek görev eklendi.");
+        return;
+    }
 }
 
 app.UseExceptionHandler();

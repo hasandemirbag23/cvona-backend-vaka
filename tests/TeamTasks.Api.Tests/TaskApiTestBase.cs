@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
 using TeamTasks.Api.Auth;
 using TeamTasks.Api.Contracts;
+using TeamTasks.Api.Data;
 using TeamTasks.Api.Entities;
 
 namespace TeamTasks.Api.Tests;
@@ -52,6 +54,15 @@ public abstract class TaskApiTestBase : IAsyncLifetime
     {
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<T>(Json))!;
+    }
+
+    /// <summary>API üzerinden oluşturulamayan verileri (örneğin geçmiş tarihli görevler) doğrudan ekler.</summary>
+    protected async Task AddToDatabaseAsync(params TaskItem[] tasks)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Tasks.AddRange(tasks);
+        await db.SaveChangesAsync();
     }
 
     protected async Task<int> CreateTaskAsync(int assigneeId)

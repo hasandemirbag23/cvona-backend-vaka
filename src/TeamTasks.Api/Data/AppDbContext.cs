@@ -47,6 +47,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(t => t.AssigneeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // İş yükü raporunun okuduğu bütün sütunlar indekste; rapor görev tablosuna hiç gitmez.
+            task.HasIndex(t => new { t.AssigneeId, t.Status, t.DueDate, t.CompletedAt, t.StartedAt });
+
             // Görev silinince alt görevleri de silinir.
             task.HasMany(t => t.Subtasks)
                 .WithOne()
