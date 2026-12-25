@@ -13,6 +13,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<SubtaskService>();
+builder.Services.AddScoped<TaskStatusService>();
+builder.Services.AddScoped<TaskRules>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers(options =>
     {

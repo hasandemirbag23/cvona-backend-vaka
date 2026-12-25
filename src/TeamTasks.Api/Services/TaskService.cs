@@ -6,7 +6,7 @@ using TeamTasks.Api.Errors;
 
 namespace TeamTasks.Api.Services;
 
-public class TaskService(AppDbContext db)
+public class TaskService(AppDbContext db, TaskRules rules)
 {
     public async Task<PagedResponse<TaskResponse>> GetListAsync(
         TaskListQuery query, CancellationToken cancellationToken)
@@ -42,7 +42,7 @@ public class TaskService(AppDbContext db)
             .Where(t => t.Id == id)
             .Select(TaskDetailResponse.FromTask)
             .FirstOrDefaultAsync(cancellationToken)
-        ?? throw TaskNotFound(id);
+        ?? throw ApiException.TaskNotFound(id);
 
     public async Task<TaskDetailResponse> CreateAsync(SaveTaskRequest request, CancellationToken cancellationToken)
     {
@@ -61,7 +61,13 @@ public class TaskService(AppDbContext db)
         int id, SaveTaskRequest request, CancellationToken cancellationToken)
     {
         var task = await FindAsync(id, cancellationToken);
-        await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, cancellationToken);
+        var assigneeId = request.AssigneeId!.Value;
+        await EnsureAssigneeExistsAsync(assigneeId, cancellationToken);
+
+        if (task.Status == TaskItemStatus.InProgress && task.AssigneeId != assigneeId)
+        {
+            await rules.EnsureCanTakeActiveTaskAsync(assigneeId, cancellationToken);
+        }
 
         Apply(request, task);
         await db.SaveChangesAsync(cancellationToken);
@@ -88,7 +94,7 @@ public class TaskService(AppDbContext db)
 
     private async Task<TaskItem> FindAsync(int id, CancellationToken cancellationToken) =>
         await db.Tasks.FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
-        ?? throw TaskNotFound(id);
+        ?? throw ApiException.TaskNotFound(id);
 
     private async Task EnsureAssigneeExistsAsync(int userId, CancellationToken cancellationToken)
     {
@@ -97,7 +103,4 @@ public class TaskService(AppDbContext db)
             throw ApiException.BadRequest($"Atanan kişi bulunamadı: {userId} numaralı kullanıcı yok.");
         }
     }
-
-    private static ApiException TaskNotFound(int id) =>
-        ApiException.NotFound($"{id} numaralı görev bulunamadı.");
 }

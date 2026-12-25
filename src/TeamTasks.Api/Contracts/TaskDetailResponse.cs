@@ -13,6 +13,8 @@ public record TaskDetailResponse(
     TaskPriority Priority,
     DateOnly DueDate,
     TaskItemStatus Status,
+    DateTime? StartedAt,
+    DateTime? CompletedAt,
     List<SubtaskResponse> Subtasks)
 {
     public static readonly Expression<Func<TaskItem, TaskDetailResponse>> FromTask = task => new TaskDetailResponse(
@@ -24,6 +26,8 @@ public record TaskDetailResponse(
         task.Priority,
         task.DueDate,
         task.Status,
+        task.StartedAt,
+        task.CompletedAt,
         task.Subtasks
             .OrderBy(s => s.Id)
             .Select(s => new SubtaskResponse(s.Id, s.Title, s.IsCompleted))

@@ -9,6 +9,8 @@ public class TaskItem
     public TaskPriority Priority { get; set; }
     public DateOnly DueDate { get; set; }
     public TaskItemStatus Status { get; set; } = TaskItemStatus.ToDo;
+    public DateTime? StartedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
 
     public int AssigneeId { get; set; }
     public User Assignee { get; set; } = null!;

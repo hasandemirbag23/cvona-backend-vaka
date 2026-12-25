@@ -9,6 +9,11 @@ public class ApiException(int statusCode, string title, string detail) : Excepti
     public static ApiException NotFound(string detail) =>
         new(StatusCodes.Status404NotFound, "Kayıt bulunamadı", detail);
 
+    public static ApiException TaskNotFound(int id) => NotFound($"{id} numaralı görev bulunamadı.");
+
+    public static ApiException Forbidden(string detail) =>
+        new(StatusCodes.Status403Forbidden, "Yetkiniz yok", detail);
+
     public static ApiException BadRequest(string detail) =>
         new(StatusCodes.Status400BadRequest, "Geçersiz istek", detail);
 

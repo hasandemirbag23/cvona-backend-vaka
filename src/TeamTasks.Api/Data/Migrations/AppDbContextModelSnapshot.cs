@@ -17,6 +17,40 @@ namespace TeamTasks.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("TeamTasks.Api.Entities.StatusChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChangedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("StatusChanges");
+                });
+
             modelBuilder.Entity("TeamTasks.Api.Entities.Subtask", b =>
                 {
                     b.Property<int>("Id")
@@ -50,6 +84,9 @@ namespace TeamTasks.Api.Data.Migrations
                     b.Property<int>("AssigneeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
@@ -60,6 +97,9 @@ namespace TeamTasks.Api.Data.Migrations
                     b.Property<string>("Priority")
                         .IsRequired()
                         .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("StartedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Status")
@@ -124,6 +164,23 @@ namespace TeamTasks.Api.Data.Migrations
                             Name = "Can",
                             Role = "Member"
                         });
+                });
+
+            modelBuilder.Entity("TeamTasks.Api.Entities.StatusChange", b =>
+                {
+                    b.HasOne("TeamTasks.Api.Entities.User", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TeamTasks.Api.Entities.TaskItem", null)
+                        .WithMany()
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChangedBy");
                 });
 
             modelBuilder.Entity("TeamTasks.Api.Entities.Subtask", b =>

@@ -46,7 +46,7 @@ public class SubtaskService(AppDbContext db)
     private async Task EnsureTaskIsOpenAsync(int taskId, CancellationToken cancellationToken)
     {
         var task = await db.Tasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken)
-            ?? throw ApiException.NotFound($"{taskId} numaralı görev bulunamadı.");
+            ?? throw ApiException.TaskNotFound(taskId);
 
         if (task.Status == TaskItemStatus.Done)
         {

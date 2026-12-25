@@ -8,6 +8,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<Subtask> Subtasks => Set<Subtask>();
+    public DbSet<StatusChange> StatusChanges => Set<StatusChange>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -43,5 +47,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         });
 
         modelBuilder.Entity<Subtask>().Property(s => s.Title).HasMaxLength(200);
+
+        modelBuilder.Entity<StatusChange>(change =>
+        {
+            change.Property(c => c.FromStatus).HasConversion<string>().HasMaxLength(20);
+            change.Property(c => c.ToStatus).HasConversion<string>().HasMaxLength(20);
+
+            change.HasOne<TaskItem>()
+                .WithMany()
+                .HasForeignKey(c => c.TaskId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            change.HasOne(c => c.ChangedBy)
+                .WithMany()
+                .HasForeignKey(c => c.ChangedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
