@@ -17,6 +17,30 @@ namespace TeamTasks.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("TeamTasks.Api.Entities.Subtask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("Subtasks");
+                });
+
             modelBuilder.Entity("TeamTasks.Api.Entities.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -102,6 +126,15 @@ namespace TeamTasks.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TeamTasks.Api.Entities.Subtask", b =>
+                {
+                    b.HasOne("TeamTasks.Api.Entities.TaskItem", null)
+                        .WithMany("Subtasks")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TeamTasks.Api.Entities.TaskItem", b =>
                 {
                     b.HasOne("TeamTasks.Api.Entities.User", "Assignee")
@@ -111,6 +144,11 @@ namespace TeamTasks.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Assignee");
+                });
+
+            modelBuilder.Entity("TeamTasks.Api.Entities.TaskItem", b =>
+                {
+                    b.Navigation("Subtasks");
                 });
 #pragma warning restore 612, 618
         }

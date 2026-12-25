@@ -37,14 +37,14 @@ public class TaskService(AppDbContext db)
         return new PagedResponse<TaskResponse>(items, query.Page, query.PageSize, totalCount);
     }
 
-    public async Task<TaskResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+    public async Task<TaskDetailResponse> GetAsync(int id, CancellationToken cancellationToken) =>
         await db.Tasks
             .Where(t => t.Id == id)
-            .Select(TaskResponse.FromTask)
+            .Select(TaskDetailResponse.FromTask)
             .FirstOrDefaultAsync(cancellationToken)
         ?? throw TaskNotFound(id);
 
-    public async Task<TaskResponse> CreateAsync(SaveTaskRequest request, CancellationToken cancellationToken)
+    public async Task<TaskDetailResponse> CreateAsync(SaveTaskRequest request, CancellationToken cancellationToken)
     {
         await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, cancellationToken);
 
@@ -57,7 +57,7 @@ public class TaskService(AppDbContext db)
         return await GetAsync(task.Id, cancellationToken);
     }
 
-    public async Task<TaskResponse> UpdateAsync(
+    public async Task<TaskDetailResponse> UpdateAsync(
         int id, SaveTaskRequest request, CancellationToken cancellationToken)
     {
         var task = await FindAsync(id, cancellationToken);

@@ -11,4 +11,7 @@ public class ApiException(int statusCode, string title, string detail) : Excepti
 
     public static ApiException BadRequest(string detail) =>
         new(StatusCodes.Status400BadRequest, "Geçersiz istek", detail);
+
+    public static ApiException Conflict(string detail) =>
+        new(StatusCodes.Status409Conflict, "İşlem yapılamadı", detail);
 }

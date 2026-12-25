@@ -14,11 +14,11 @@ public class TasksController(TaskService tasks) : ControllerBase
         tasks.GetListAsync(query, cancellationToken);
 
     [HttpGet("{id:int}")]
-    public Task<TaskResponse> Get(int id, CancellationToken cancellationToken) =>
+    public Task<TaskDetailResponse> Get(int id, CancellationToken cancellationToken) =>
         tasks.GetAsync(id, cancellationToken);
 
     [HttpPost]
-    [ProducesResponseType<TaskResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<TaskDetailResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(SaveTaskRequest request, CancellationToken cancellationToken)
     {
         var task = await tasks.CreateAsync(request, cancellationToken);
@@ -26,7 +26,7 @@ public class TasksController(TaskService tasks) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public Task<TaskResponse> Update(
+    public Task<TaskDetailResponse> Update(
         int id, SaveTaskRequest request, CancellationToken cancellationToken) =>
         tasks.UpdateAsync(id, request, cancellationToken);
 

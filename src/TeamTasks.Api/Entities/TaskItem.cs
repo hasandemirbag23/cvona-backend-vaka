@@ -12,4 +12,6 @@ public class TaskItem
 
     public int AssigneeId { get; set; }
     public User Assignee { get; set; } = null!;
+
+    public List<Subtask> Subtasks { get; } = [];
 }

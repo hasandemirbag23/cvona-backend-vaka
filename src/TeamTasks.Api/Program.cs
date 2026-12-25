@@ -12,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<SubtaskService>();
 
 builder.Services.AddControllers(options =>
     {
