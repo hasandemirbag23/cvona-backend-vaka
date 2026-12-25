@@ -53,3 +53,13 @@
 **Alternatif:** En yeni eklenen görevi üstte göstermek.
 
 **Bedeli:** Yeni eklenen ama son tarihi uzak olan bir görev son sayfalarda kalıyor.
+
+### Tamamlanmış görevin alt görevleri değiştirilemiyor
+
+**Karar:** Görev Done durumundaysa alt görev ekleme, güncelleme ve silme istekleri 409 ile reddediliyor (`src/TeamTasks.Api/Services/SubtaskService.cs`).
+
+**Neden:** Tamamlanmamış alt görevi olan bir görev Done yapılamıyor. Done olduktan sonra alt görev eklenebilseydi veya tamamlanan alt görev geri açılabilseydi aynı durum arka kapıdan oluşurdu.
+
+**Alternatif:** Alt görev eklenince görevi yeniden In Progress yapmak. Görevler geri taşınamadığı için bu mümkün değil.
+
+**Bedeli:** Bitmiş bir görevde unutulan iş için yeni bir görev açmak gerekiyor.
