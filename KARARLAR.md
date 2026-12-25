@@ -140,3 +140,15 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 **Alternatif:** Uygulama içinde `SemaphoreSlim` ile kilitlemek. API iki kopya hâlinde çalışırsa işe yaramazdı; veritabanı kilidi yarıyor.
 
 **Bedeli:** Yazma istekleri sıraya giriyor. Dört kişilik bir ekipte fark edilmez, yoğun kullanımda beklemeye yol açar.
+
+### Geciken görev filtresi
+
+**Karar:** Görev listesi `overdue=true` ile yalnızca son tarihi geçmiş ve bitmemiş görevleri getiriyor. "Bugün" hesabı raporla ortak (`src/TeamTasks.Api/Services/TeamCalendar.cs`).
+
+**Neden ekledim:** Rapor "Mehmet'in 5 geciken görevi var" diyor ama hangileri olduğunu göstermiyordu.
+
+**Kazandırdığı:** Rapordaki sayıdan görevlerin kendisine `overdue=true&assigneeId=2` ile geçiliyor. İki yer aynı gün hesabını kullandığı için sayılar birbirini tutuyor.
+
+**Alternatif:** Raporun içinde geciken görevleri de listelemek. 10.000 görevde rapor cevabı gereksiz büyürdü.
+
+**Bedeli:** Gecikme koşulu hem rapordaki SQL'de hem listede yazılı; tanım değişirse ikisi de değişmeli.

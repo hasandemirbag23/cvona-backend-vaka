@@ -4,19 +4,14 @@ using TeamTasks.Api.Data;
 
 namespace TeamTasks.Api.Services;
 
-public class WorkloadReportService(AppDbContext db, TimeProvider clock)
+public class WorkloadReportService(AppDbContext db, TimeProvider clock, TeamCalendar calendar)
 {
     private const int CompletionPeriodInDays = 30;
 
-    private static readonly TimeZoneInfo TeamTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
-
     public async Task<List<WorkloadResponse>> GetAsync(CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow();
-        var completedAfter = now.UtcDateTime.AddDays(-CompletionPeriodInDays);
-
-        // Son tarih saat taşımadığı için "bugün" ekibin bulunduğu yere göre belirlenir.
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TeamTimeZone).DateTime);
+        var completedAfter = clock.GetUtcNow().UtcDateTime.AddDays(-CompletionPeriodInDays);
+        var today = calendar.Today;
 
         // EF Core, SQLite'ta iki zamanın farkının ortalamasını sorguya çeviremediği için SQL yazıldı.
         // LEFT JOIN sayesinde hiç görevi olmayan kullanıcılar da sonuçta yer alır.

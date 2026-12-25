@@ -17,6 +17,7 @@ builder.Services.AddScoped<TaskStatusService>();
 builder.Services.AddScoped<TaskRules>();
 builder.Services.AddScoped<WorkloadReportService>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TeamCalendar>();
 
 builder.Services.AddControllers(options =>
     {

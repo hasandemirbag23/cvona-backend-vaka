@@ -6,7 +6,7 @@ using TeamTasks.Api.Errors;
 
 namespace TeamTasks.Api.Services;
 
-public class TaskService(AppDbContext db, TaskRules rules)
+public class TaskService(AppDbContext db, TaskRules rules, TeamCalendar calendar)
 {
     public async Task<PagedResponse<TaskResponse>> GetListAsync(
         TaskListQuery query, CancellationToken cancellationToken)
@@ -21,6 +21,12 @@ public class TaskService(AppDbContext db, TaskRules rules)
         if (query.AssigneeId is not null)
         {
             tasks = tasks.Where(t => t.AssigneeId == query.AssigneeId);
+        }
+
+        if (query.Overdue)
+        {
+            var today = calendar.Today;
+            tasks = tasks.Where(t => t.DueDate < today && t.Status != TaskItemStatus.Done);
         }
 
         var totalCount = await tasks.CountAsync(cancellationToken);
