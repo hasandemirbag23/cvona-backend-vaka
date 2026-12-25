@@ -86,10 +86,13 @@ public class TaskService(AppDbContext db, TaskRules rules, TeamCalendar calendar
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.BeginWriteAsync(cancellationToken);
+
         var task = await FindAsync(id, cancellationToken);
 
         db.Tasks.Remove(task);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     private static void Apply(SaveTaskRequest request, TaskItem task)

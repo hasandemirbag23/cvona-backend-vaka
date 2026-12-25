@@ -131,11 +131,11 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 
 ### Aynı anda gelen isteklere karşı koruma
 
-**Karar:** Bir kuralı kontrol edip sonra yazan işlemler (durum değiştirme, görev güncelleme, alt görev işlemleri) yazma kilidini baştan alan bir transaction içinde çalışıyor.
+**Karar:** Bir kuralı kontrol edip sonra yazan işlemler (durum değiştirme, görev güncelleme ve silme, alt görev işlemleri) yazma kilidini baştan alan bir transaction içinde çalışıyor.
 
 **Neden ekledim:** Düşünme sorusundaki durum bu kodda gerçekten oluyordu. Aynı açık alt görevlerde de vardı: görev Done yapılırken aynı anda yeni bir alt görev eklenebilirdi.
 
-**Kazandırdığı:** 3 görev sınırı istekler aynı anda gelse de aşılmıyor. Bunu `ConcurrentStartTests` testi doğruluyor.
+**Kazandırdığı:** 3 görev sınırı istekler aynı anda gelse de aşılmıyor. Aynı görev aynı anda iki kez silinirse ikinci istek 500 yerine 404 alıyor. İkisini de `ConcurrentRequestTests` testleri doğruluyor.
 
 **Alternatif:** Uygulama içinde `SemaphoreSlim` ile kilitlemek. API iki kopya hâlinde çalışırsa işe yaramazdı; veritabanı kilidi yarıyor.
 

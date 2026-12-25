@@ -3,7 +3,7 @@ using TeamTasks.Api.Entities;
 
 namespace TeamTasks.Api.Tests;
 
-public class ConcurrentStartTests : TaskApiTestBase
+public class ConcurrentRequestTests : TaskApiTestBase
 {
     [Fact]
     public async Task Ayni_anda_gelen_istekler_aktif_gorev_sinirini_asamaz()
@@ -23,5 +23,17 @@ public class ConcurrentStartTests : TaskApiTestBase
 
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
         Assert.Equal(5, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+    }
+
+    [Fact]
+    public async Task Ayni_anda_silinen_gorev_yalnizca_bir_kez_silinir()
+    {
+        var id = await CreateTaskAsync(Mehmet);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ =>
+            Task.Run(() => SendAsync(HttpMethod.Delete, $"/api/tasks/{id}", Mehmet))));
+
+        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.NoContent));
+        Assert.Equal(5, responses.Count(r => r.StatusCode == HttpStatusCode.NotFound));
     }
 }
