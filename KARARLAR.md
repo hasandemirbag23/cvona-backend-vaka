@@ -127,6 +127,16 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 
 **Bedeli:** Başka saat dilimindeki bir ekip için kodun değişmesi gerekir. Bir görev bittikten sonra başkasına atanırsa süresi de yeni kişiye geçer.
 
+### Geçmiş tarihli görev oluşturulabiliyor
+
+**Karar:** Son tarihin bugünden önce olması engellenmiyor.
+
+**Neden:** Ekip, gecikmiş bir işi sonradan kaydedebilmeli. Güncelleme isteği son tarihi de taşıdığı için yasak olsaydı gecikmiş bir görevin başlığı bile düzeltilemezdi.
+
+**Alternatif:** Geçmiş tarihi yalnızca görev oluştururken reddetmek.
+
+**Bedeli:** Yılı yanlış yazılan bir tarih fark edilmeden kaydedilir ve görev hemen gecikmiş görünür.
+
 ## Ek özellikler
 
 ### Aynı anda gelen isteklere karşı koruma
