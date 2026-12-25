@@ -60,6 +60,8 @@ public class TaskService(AppDbContext db, TaskRules rules)
     public async Task<TaskDetailResponse> UpdateAsync(
         int id, SaveTaskRequest request, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.BeginWriteAsync(cancellationToken);
+
         var task = await FindAsync(id, cancellationToken);
         var assigneeId = request.AssigneeId!.Value;
         await EnsureAssigneeExistsAsync(assigneeId, cancellationToken);
@@ -71,6 +73,7 @@ public class TaskService(AppDbContext db, TaskRules rules)
 
         Apply(request, task);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
         return await GetAsync(id, cancellationToken);
     }

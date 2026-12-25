@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using TeamTasks.Api.Entities;
 
 namespace TeamTasks.Api.Data;
@@ -9,6 +10,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<Subtask> Subtasks => Set<Subtask>();
     public DbSet<StatusChange> StatusChanges => Set<StatusChange>();
+
+    /// <summary>
+    /// SQLite'ın yazma kilidini en baştan alır. Kuralın kontrolü ile kaydın yazılması arasına
+    /// başka bir yazma isteği giremez; o istek sırasını bekler ve güncel veriyi görür.
+    /// </summary>
+    public Task<IDbContextTransaction> BeginWriteAsync(CancellationToken cancellationToken) =>
+        Database.BeginTransactionAsync(cancellationToken);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();

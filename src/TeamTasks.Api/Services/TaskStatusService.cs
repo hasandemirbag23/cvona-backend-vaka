@@ -11,6 +11,8 @@ public class TaskStatusService(AppDbContext db, TaskRules rules, CurrentUser cur
 {
     public async Task ChangeAsync(int taskId, TaskItemStatus newStatus, CancellationToken cancellationToken)
     {
+        await using var transaction = await db.BeginWriteAsync(cancellationToken);
+
         var task = await db.Tasks.FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken)
             ?? throw ApiException.TaskNotFound(taskId);
 
@@ -42,6 +44,7 @@ public class TaskStatusService(AppDbContext db, TaskRules rules, CurrentUser cur
 
         // Yeni durum ve geçmiş kaydı birlikte yazılır; biri olmadan diğeri kaydedilmez.
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<List<StatusChangeResponse>> GetHistoryAsync(int taskId, CancellationToken cancellationToken)

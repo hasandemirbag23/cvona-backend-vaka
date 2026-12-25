@@ -42,6 +42,20 @@
 
 **Bedeli:** Aynı zaman iki yerde duruyor. Görev silinince geçmişi de siliniyor.
 
+## Düşünme sorusu: Aynı anda başlatılan iki görev
+
+**1. Benim kodumda ne olur? Neden?**
+
+İsteklerden yalnızca biri başarılı olur, diğeri 409 alır ve Mehmet'in 3 aktif görevi olur. Durum değiştiren istek, aktif görevleri saymadan önce SQLite'ın yazma kilidini alıyor (`AppDbContext.BeginWriteAsync`). İkinci istek birincinin bitmesini bekliyor, sonra saydığında 3 görev görüyor ve reddediliyor.
+
+Kodun ilk hâli böyle değildi. Bütün istekler görevleri aynı anda sayıyor, hepsi 2 görüyor ve hepsi yazıyordu. Aynı anda altı görev başlatan testte, yalnızca birinin başlaması gerekirken üç denemede 4, 4 ve 6 görev başladı.
+
+**2. Sınırın aşılması nasıl önlenir?**
+
+Sayma ve yazma arasına başka bir yazma girmemeli. Bunu, ikisini aynı transaction içinde ve kilidi baştan alarak sağladım. Atanan kişi değiştirme aynı sınırı etkilediği için o da aynı yolu kullanıyor.
+
+PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kullanıcı satırını `SELECT ... FOR UPDATE` ile kilitlerdim; başka kullanıcıların istekleri beklemezdi.
+
 ## Belgede belirtilmeyen durumlar
 
 ### Görev güncelleme isteği durumu değiştirmiyor
@@ -83,3 +97,17 @@
 **Alternatif:** Alt görev eklenince görevi yeniden In Progress yapmak. Görevler geri taşınamadığı için bu mümkün değil.
 
 **Bedeli:** Bitmiş bir görevde unutulan iş için yeni bir görev açmak gerekiyor.
+
+## Ek özellikler
+
+### Aynı anda gelen isteklere karşı koruma
+
+**Karar:** Bir kuralı kontrol edip sonra yazan işlemler (durum değiştirme, görev güncelleme, alt görev işlemleri) yazma kilidini baştan alan bir transaction içinde çalışıyor.
+
+**Neden ekledim:** Düşünme sorusundaki durum bu kodda gerçekten oluyordu. Aynı açık alt görevlerde de vardı: görev Done yapılırken aynı anda yeni bir alt görev eklenebilirdi.
+
+**Kazandırdığı:** 3 görev sınırı istekler aynı anda gelse de aşılmıyor. Bunu `ConcurrentStartTests` testi doğruluyor.
+
+**Alternatif:** Uygulama içinde `SemaphoreSlim` ile kilitlemek. API iki kopya hâlinde çalışırsa işe yaramazdı; veritabanı kilidi yarıyor.
+
+**Bedeli:** Yazma istekleri sıraya giriyor. Dört kişilik bir ekipte fark edilmez, yoğun kullanımda beklemeye yol açar.
