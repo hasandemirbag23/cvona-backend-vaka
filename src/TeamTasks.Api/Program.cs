@@ -3,16 +3,30 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using TeamTasks.Api.Auth;
 using TeamTasks.Api.Data;
+using TeamTasks.Api.Errors;
+using TeamTasks.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddScoped<TaskService>();
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddControllers(options =>
+    {
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+        var messages = options.ModelBindingMessageProvider;
+        messages.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+        messages.SetAttemptedValueIsInvalidAccessor((value, _) => $"'{value}' geçerli bir değer değil.");
+        messages.SetValueIsInvalidAccessor(value => $"'{value}' geçerli bir değer değil.");
+    })
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ValidationProblem.Create)
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddSwaggerGen(options =>
 {

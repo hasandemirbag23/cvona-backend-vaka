@@ -1,0 +1,103 @@
+using Microsoft.EntityFrameworkCore;
+using TeamTasks.Api.Contracts;
+using TeamTasks.Api.Data;
+using TeamTasks.Api.Entities;
+using TeamTasks.Api.Errors;
+
+namespace TeamTasks.Api.Services;
+
+public class TaskService(AppDbContext db)
+{
+    public async Task<PagedResponse<TaskResponse>> GetListAsync(
+        TaskListQuery query, CancellationToken cancellationToken)
+    {
+        var tasks = db.Tasks.AsQueryable();
+
+        if (query.Status is not null)
+        {
+            tasks = tasks.Where(t => t.Status == query.Status);
+        }
+
+        if (query.AssigneeId is not null)
+        {
+            tasks = tasks.Where(t => t.AssigneeId == query.AssigneeId);
+        }
+
+        var totalCount = await tasks.CountAsync(cancellationToken);
+
+        // Son tarihi aynı olan görevler sayfalar arasında yer değiştirmesin diye Id de sıralamada.
+        var items = await tasks
+            .OrderBy(t => t.DueDate)
+            .ThenBy(t => t.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
+            .Select(TaskResponse.FromTask)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResponse<TaskResponse>(items, query.Page, query.PageSize, totalCount);
+    }
+
+    public async Task<TaskResponse> GetAsync(int id, CancellationToken cancellationToken) =>
+        await db.Tasks
+            .Where(t => t.Id == id)
+            .Select(TaskResponse.FromTask)
+            .FirstOrDefaultAsync(cancellationToken)
+        ?? throw TaskNotFound(id);
+
+    public async Task<TaskResponse> CreateAsync(SaveTaskRequest request, CancellationToken cancellationToken)
+    {
+        await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, cancellationToken);
+
+        var task = new TaskItem { Title = request.Title! };
+        Apply(request, task);
+
+        db.Tasks.Add(task);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return await GetAsync(task.Id, cancellationToken);
+    }
+
+    public async Task<TaskResponse> UpdateAsync(
+        int id, SaveTaskRequest request, CancellationToken cancellationToken)
+    {
+        var task = await FindAsync(id, cancellationToken);
+        await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, cancellationToken);
+
+        Apply(request, task);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return await GetAsync(id, cancellationToken);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var task = await FindAsync(id, cancellationToken);
+
+        db.Tasks.Remove(task);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static void Apply(SaveTaskRequest request, TaskItem task)
+    {
+        task.Title = request.Title!.Trim();
+        task.Description = request.Description;
+        task.AssigneeId = request.AssigneeId!.Value;
+        task.Priority = request.Priority!.Value;
+        task.DueDate = request.DueDate!.Value;
+    }
+
+    private async Task<TaskItem> FindAsync(int id, CancellationToken cancellationToken) =>
+        await db.Tasks.FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
+        ?? throw TaskNotFound(id);
+
+    private async Task EnsureAssigneeExistsAsync(int userId, CancellationToken cancellationToken)
+    {
+        if (!await db.Users.AnyAsync(u => u.Id == userId, cancellationToken))
+        {
+            throw ApiException.BadRequest($"Atanan kişi bulunamadı: {userId} numaralı kullanıcı yok.");
+        }
+    }
+
+    private static ApiException TaskNotFound(int id) =>
+        ApiException.NotFound($"{id} numaralı görev bulunamadı.");
+}
