@@ -42,6 +42,25 @@
 
 **Bedeli:** Aynı zaman iki yerde duruyor. Görev silinince geçmişi de siliniyor.
 
+### 5. İş yükü raporunu tek bir SQL sorgusuyla hesaplıyorum
+
+**Karar:** Rapor, `Users` tablosundan başlayıp görevleri `LEFT JOIN` ile bağlayan ve kullanıcıya göre gruplayan tek bir sorgu (`src/TeamTasks.Api/Services/WorkloadReportService.cs`). `Tasks` tablosunda `(AssigneeId, Status, DueDate, CompletedAt, StartedAt)` indeksi var.
+
+**Neden:** `LEFT JOIN` hiç görevi olmayan kullanıcıları da getiriyor. Sayma ve ortalama veritabanında yapıldığı için 10.000 görev belleğe yüklenmiyor, yalnızca dört satır dönüyor. İndeks raporun okuduğu bütün sütunları içeriyor; SQLite görev tablosuna hiç gitmiyor (`EXPLAIN QUERY PLAN` çıktısında `COVERING INDEX`).
+
+**Ölçüm:** `ornek-veri` komutunun eklediği 10.000 görevle, Release derlemesinde, kendi bilgisayarımda (Apple Silicon) API'ye art arda 100 istek attım:
+
+| | Ortanca | En yavaş %5'in başladığı süre |
+|---|---|---|
+| Bu indeksle | 3,9 ms | 4,2 ms |
+| `Tasks` üzerinde indeks yokken | 10,0 ms | 10,5 ms |
+
+Uygulama açıldıktan sonraki ilk istek, hazırlık yüzünden yaklaşık 145 ms sürüyor.
+
+**Alternatif:** Sorguyu LINQ ile yazmak. EF Core, SQLite'ta iki zamanın farkının ortalamasını sorguya çeviremediği için tamamlanan görevleri belleğe çekmem gerekirdi.
+
+**Bedeli:** Sorgu SQLite'a özgü `julianday` işlevini kullanıyor, başka bir veritabanına geçilirse değişmesi gerekir. Beş sütunlu indeks her görev yazma işlemini biraz ağırlaştırıyor.
+
 ## Düşünme sorusu: Aynı anda başlatılan iki görev
 
 **1. Benim kodumda ne olur? Neden?**
@@ -97,6 +116,16 @@ PostgreSQL kullansaydım bütün veritabanını değil, yalnızca Mehmet'in kull
 **Alternatif:** Alt görev eklenince görevi yeniden In Progress yapmak. Görevler geri taşınamadığı için bu mümkün değil.
 
 **Bedeli:** Bitmiş bir görevde unutulan iş için yeni bir görev açmak gerekiyor.
+
+### Raporda gün sınırı ve tamamlama süresi
+
+**Karar:** Son tarihi bugün olan görev gecikmiş sayılmıyor, ertesi gün sayılıyor. "Bugün" Türkiye saatine göre belirleniyor. Tamamlama süresi, görevi Done yapan kişiye değil atanan kişiye yazılıyor. Son 30 günde tamamlanan görevi olmayan kullanıcının ortalaması `null` dönüyor.
+
+**Neden:** Son tarihte saat yok, o yüzden iş gün bitene kadar yetişebilir. Zamanlar UTC saklandığı için UTC'ye göre baksaydım, gece 00.00 ile 03.00 arasında dün bitmesi gereken işler gecikmemiş görünürdü. Ortalama için 0 dönmek de "anında bitiriyor" anlamına gelirdi.
+
+**Alternatif:** Son tarihi saatiyle birlikte tutmak.
+
+**Bedeli:** Başka saat dilimindeki bir ekip için kodun değişmesi gerekir. Bir görev bittikten sonra başkasına atanırsa süresi de yeni kişiye geçer.
 
 ## Ek özellikler
 
